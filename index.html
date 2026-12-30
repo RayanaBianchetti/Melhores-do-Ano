@@ -50,7 +50,7 @@ ul{list-style:none;padding:0;max-width:800px}li{padding:8px;border-bottom:1px so
 .fixo{position:sticky;bottom:12px}
 .aviso{color:#ff9d8a;font-weight:800}
 body.tv{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
-body.tv main{width:100%;max-width:none;flex-shrink:0;min-height:0;margin:0;padding:1.5vh 1.5vw}
+body.tv main{width:100%;max-width:none;flex-shrink:0;min-height:0;margin:0;padding:6vh 2vw}
 body.tv .grade{gap:1vh 12px;margin:1.5vh 0}
 body.tv .grade .pessoa{width:var(--av,110px);font-size:calc(var(--av,110px)*.18);line-height:1.15;overflow-wrap:anywhere}
 body.tv h1{font-size:min(8vw,10vh)}body.tv h2{font-size:min(5.5vw,7vh)}body.tv .cursiva{font-size:min(13vw,26vh)}
@@ -63,6 +63,14 @@ body.tv .trofeu{width:20vh}body.tv .trofeu.grande{width:min(36vw,60vh)}body.tv .
 .ganhador{display:flex;flex-direction:column;align-items:center;gap:1.5vh}
 .ganhador svg{width:30vh;height:30vh}
 .ganhador .pilula{font-weight:800;font-size:5vh;line-height:1.3;padding:1vh 4vh;white-space:nowrap}
+body.tv main.lobby{height:100vh;padding:6vh 3vw}
+.palco{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:3vh}
+body.tv .palco h1{font-size:min(5vw,9vh);margin:0}
+.meio{flex:1;width:100%;display:grid;grid-template-columns:28vw 1fr;gap:2vw;align-items:center;justify-items:center}
+.meio .acesso{width:auto;font-size:3vh}
+.meio .codigo{font-size:5vh}
+body.tv .meio .grade{align-content:center;margin:0;gap:2vh 1vw}
+body.tv .palco button{margin:0}
 </style>
 </head>
 <body>
@@ -158,6 +166,7 @@ function apresentador() {
   document.body.classList.add('tv');
   const tela = html => {
     app.innerHTML = html;
+    app.classList.toggle('lobby', html.includes('class="palco"'));
     const n = app.querySelectorAll('.grade .pessoa').length, colunas = Math.max(7, Math.ceil(n/3));
     app.style.setProperty('--av', Math.floor(Math.min(170, innerHeight*.18, (Math.min(innerWidth,1300)-40)/colunas - 12)) + 'px');
     encaixar();
@@ -253,10 +262,15 @@ function apresentador() {
     const acesso = `<div class="acesso">Leia o QR Code<br><div id="qr"></div><br>ou use o código<br><div class="pilula codigo">${codigo}</div></div>`;
     tela(pessoas.size === 0
       ? `${aviso}<div class="abertura">${acesso}<div><h1 class="ouro">Melhores<br>do Ano</h1>${trofeu('', true)}<h3 class="ouro">Sua hora de brilhar…</h3></div></div>`
-      : `${aviso}<div class="topo">${acesso}<h1 class="ouro">Concorrentes…</h1></div>
-        <div class="grade">${[...pessoas.values()].map(p => cartao(p)).join('')}</div>
-        <div><button id="comecar" ${pessoas.size < 2 ? 'disabled' : ''}>Começar premiação</button></div>`);
-    const lado = pessoas.size ? Math.round(innerHeight*.14) : Math.round(innerHeight*.28);
+      : `<div class="palco">${aviso}<h1 class="ouro">Concorrentes…</h1>
+        <div class="meio">${acesso}<div class="grade">${[...pessoas.values()].map(p => cartao(p)).join('')}</div></div>
+        <button id="comecar" ${pessoas.size < 2 ? 'disabled' : ''}>Começar premiação</button></div>`);
+    let lado = Math.round(innerHeight*.28);
+    if (pessoas.size) {
+      lado = Math.round(Math.min(innerHeight*.34, innerWidth*.22));
+      const colunas = Math.max(6, Math.ceil(pessoas.size/3));
+      app.style.setProperty('--av', Math.floor(Math.min(innerHeight*.14, innerWidth*.64/colunas - innerWidth*.012)) + 'px');
+    }
     new QRCode(el('qr'), {text:url, width:lado, height:lado});
     encaixar();
     clicar('comecar', abrirRodada);
@@ -512,6 +526,7 @@ function jogador(codigo) {
 
 function encaixar() {
   if (!document.body.classList.contains('tv')) return;
+  if (app.classList.contains('lobby')) { app.style.transform = ''; app.style.width = '100%'; return; }
   const testar = k => {
     app.style.width = innerWidth / k + 'px';
     const linhas = new Set([...app.querySelectorAll('.grade .pessoa')].map(e => e.offsetTop));
