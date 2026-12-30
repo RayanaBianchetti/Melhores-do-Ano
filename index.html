@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Melhores do Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;800&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fundo:#1e1e1e;--texto:#fff;--ouro:#e3bb68;--claro:#eedb9d;--escuro:#b18a2e;--vermelho:#e25738}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fundo);color:var(--texto);font:18px/1.35 "League Spartan",system-ui,sans-serif;text-align:center}
+main{position:relative;z-index:1;max-width:1300px;min-height:100vh;margin:auto;padding:4vh 20px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#ceu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+h1,h2,h3{margin:.25em 0;line-height:1.02;text-transform:uppercase}
+h1{font-size:clamp(44px,8vw,112px);font-weight:800}
+h2{font-size:clamp(32px,5.5vw,76px);font-weight:400}
+h3{font-size:clamp(20px,2.4vw,32px);font-weight:300;letter-spacing:.08em}
+.ouro{background:linear-gradient(var(--claro) 35%,var(--escuro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cursiva{font-family:"Mrs Saint Delafield",cursive;font-weight:400;font-size:clamp(70px,13vw,190px);color:var(--claro);text-transform:none;line-height:1.2}
+.trofeu{width:clamp(120px,28vh,280px);height:auto}.trofeu.grande{width:min(80vw,52vh,460px)}.trofeu.mini{width:clamp(26px,4vw,52px)}
+button{font:800 1.05em "League Spartan",system-ui,sans-serif;text-transform:uppercase;background:var(--ouro);color:#1e1e1e;border:0;border-radius:40px;padding:14px 34px;margin:6px;cursor:pointer}
+button.leve{background:transparent;color:var(--texto);border:1px solid var(--ouro);font-weight:400}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input[type=text],textarea{font:inherit;width:100%;max-width:640px;padding:14px;border:0;border-radius:18px;background:var(--ouro);color:#1e1e1e}
+input[type=text]{text-align:center;font-size:24px;max-width:360px}
+.grade{display:flex;flex-wrap:wrap;gap:2vh 3vw;justify-content:center;margin:2vh 0;width:100%}
+.pessoa{width:clamp(92px,11vw,170px);font-weight:800;font-size:clamp(17px,2vw,30px);overflow-wrap:anywhere}
+.pessoa svg{display:block;width:100%;height:auto}
+button.pessoa{background:none;color:var(--texto);border:3px solid transparent;border-radius:20px;padding:6px;margin:0}
+button.pessoa[aria-pressed=true]{border-color:var(--ouro);background:#e3bb6833}
+.espera{opacity:.35}
+.pilula{display:inline-block;background:var(--ouro);color:#1e1e1e;border-radius:40px;padding:6px 30px}
+.abertura{display:flex;flex-wrap:wrap;gap:4vw;align-items:center;justify-content:center;width:100%}
+.acesso{width:270px;font-weight:800}.abertura .trofeu{width:clamp(100px,20vh,220px)}.abertura h1{font-size:clamp(44px,11vh,112px)}
+#qr{display:inline-block;background:#fff;padding:14px;border:10px solid var(--ouro);border-radius:22px;margin:10px 0;line-height:0}
+.codigo{font-size:38px;letter-spacing:.2em}
+.lado{display:flex;flex-wrap:wrap;gap:4vw;align-items:center;justify-content:center}
+.lado>div{max-width:720px}
+.podio{display:flex;flex-wrap:wrap;gap:4vw;justify-content:center;margin:3vh 0}
+.premiado{display:flex;gap:8px;align-items:center}
+.coluna{display:flex;flex-direction:column;gap:6px}
+ul{list-style:none;padding:0;max-width:800px}li{padding:8px;border-bottom:1px solid #e3bb6844}
+.opcoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 14px}
+.cor{width:40px;height:40px;padding:0;margin:0;border-radius:50%;border:3px solid transparent}
+.cor[aria-pressed=true]{border-color:#fff}
+.chip{font-size:15px;padding:9px 14px;margin:0}
+.chip[aria-pressed=true]{background:var(--ouro);color:#1e1e1e}
+#previa svg{width:170px;height:170px}
+.fixo{position:sticky;bottom:12px}
+.aviso{color:#ff9d8a;font-weight:800}
+body.tv{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+body.tv main{width:100%;max-width:none;flex-shrink:0;min-height:0;margin:0;padding:1.5vh 1.5vw}
+body.tv .grade{gap:1vh 12px;margin:1.5vh 0}
+body.tv .grade .pessoa{width:var(--av,110px);font-size:calc(var(--av,110px)*.18);line-height:1.15;overflow-wrap:anywhere}
+body.tv h1{font-size:min(8vw,10vh)}body.tv h2{font-size:min(5.5vw,7vh)}body.tv .cursiva{font-size:min(13vw,26vh)}
+body.tv .trofeu{width:20vh}body.tv .trofeu.grande{width:min(36vw,60vh)}body.tv .trofeu.mini{width:4.5vh}
+.topo{display:flex;gap:30px;align-items:center;justify-content:center}
+.topo #qr{border-width:5px;padding:8px;border-radius:14px;margin:0}
+.premios{columns:3;max-width:none;width:100%;font-size:16px}.premios li{break-inside:avoid;padding:4px}
+#som{position:fixed;right:10px;bottom:10px;z-index:2;font-size:14px;padding:8px 14px}
+#previa{position:sticky;top:0;z-index:2;background:var(--fundo);width:100%}#previa svg{width:140px;height:140px}
+.ganhador{display:flex;flex-direction:column;align-items:center;gap:1.5vh}
+.ganhador svg{width:30vh;height:30vh}
+.ganhador .pilula{font-weight:800;font-size:5vh;line-height:1.3;padding:1vh 4vh;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="ceu"></canvas>
+<main id="app"><h1>Carregando…</h1></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const app = document.getElementById('app');
+const PELE = ['#f9dcc4','#efc3a0','#d9a07a','#b97a50','#8d5533','#5e3620'];
+const CABELO = ['#1c1412','#4a2c22','#8a5530','#d9a94e','#b8432b','#9a9a9a','#7b4fa8','#d9609a'];
+const ROUPA = ['#e25738','#2a72d4','#218a8a','#7d5a85','#f4b400','#f07c8e','#5f8f62','#f4efe4'];
+const PENTEADOS = ['Liso curto','Liso longo','Cacheado curto','Cacheado longo','Careca'];
+const GENEROS = ['Feminino','Masculino'];
+const ACESSORIOS = ['Nenhum','Gorro de Natal','Boné','Coroa','Chapéu de festa','Laço','Orelhas de coelho','Óculos escuros','Bigode'];
+const CATEGORIAS = `Quem é o mais engraçado? | O circo está perdendo
+Quem é o mais reclamão? | Reclama mas faz
+Quem chega sempre atrasado? | Já tô saindo
+Quem dorme em qualquer lugar? | Modo soneca
+Quem vive no celular? | Só mais um minutinho
+Quem é o mais esquecido? | Onde foi que eu deixei?
+Quem cozinha melhor? | Chef da família
+Quem é o melhor dançarino? | Pé de valsa
+Quem canta mais alto? | Estrela do chuveiro
+Quem conta as melhores histórias? | Senta que lá vem história
+Quem é o mais competitivo? | Só mais uma partida
+Quem dá o melhor abraço? | Abraço de urso
+Quem come mais sobremesa? | Formiguinha
+Quem tira mais fotos? | Sorria!
+Quem resolve tudo? | Faz-tudo
+Quem dá os melhores conselhos? | Coach da família
+Quem fala mais alto? | Megafone humano
+Quem é o mais carinhoso? | Coração de ouro
+Quem perde mais as coisas? | Sumiu!
+Quem é a alma da festa? | Alma da festa`;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tela = html => { app.innerHTML = html; scrollTo(0,0); };
+const el = id => document.getElementById(id);
+const clicar = (id, fn) => { if (el(id)) el(id).onclick = fn; };
+const sorte = n => Math.random()*n|0;
+const TAM = () => ({g:GENEROS.length, p:PELE.length, c:CABELO.length, r:ROUPA.length, h:PENTEADOS.length, o:2, a:ACESSORIOS.length});
+const sortear = () => ({g:sorte(2), p:sorte(PELE.length), c:sorte(CABELO.length), r:sorte(ROUPA.length), h:sorte(4), o:0, a:0});
+const limpar = a => Object.fromEntries(Object.entries(TAM()).map(([k,n]) => [k, a && Number.isInteger(a[k]) && a[k] >= 0 && a[k] < n ? a[k] : 0]));
+function avatar(a) {
+  const pele = PELE[a.p], cab = CABELO[a.c], roupa = ROUPA[a.r], fem = a.g === 0;
+  const bolas = lista => lista.map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cab}"/>`).join('');
+  const chanel = fem && a.h === 0;
+  const tras = chanel ? `<path d="M60 17C30 17 25 42 25 60Q25 76 21 84Q33 92 45 84L60 70L75 84Q87 92 99 84Q95 76 95 60C95 42 90 17 60 17Z" fill="${cab}"/>`
+    : a.h === 1 ? `<path d="M26 52C20 8 100 8 94 52L${fem?'101 98':'96 82'}Q60 ${fem?112:94} ${fem?'19 98':'24 82'}Z" fill="${cab}"/>`
+    : a.h === 3 ? `<path d="M60 14C38 14 27 28 28 40C17 46 17 58 23 64C13 72 14 86 22 90C18 ${fem?'104 30 112 42 108':'96 30 100 42 96'}Q60 100 78 ${fem?'108C90 112 102 104':'96C90 100 102 96'} 98 90C106 86 107 72 97 64C103 58 103 46 92 40C93 28 82 14 60 14Z" fill="${cab}"/><path d="M25 62q8 6 1 13t2 13M95 62q-8 6-1 13t-2 13M33 45q-6 7 1 13M87 45q6 7-1 13" stroke="#fff" stroke-opacity=".2" stroke-width="3" fill="none" stroke-linecap="round"/>` : '';
+  const franja = chanel ? 'M33 50Q31 20 60 21Q89 20 87 50Q80 37 60 37Q40 37 33 50Z' : fem ? 'M33 56Q30 21 60 23Q90 21 87 56Q80 36 66 34Q52 48 33 56Z' : 'M34 49Q33 21 61 22Q87 22 86 49Q80 35 70 36Q52 39 41 34Q35 40 34 49Z';
+  const frente = a.h === 4 ? '' : a.h < 2 ? `<path d="${franja}" fill="${cab}"/>`
+    : bolas([[36,42,10],[40,31,11],[51,25,11],[64,24,11],[76,29,11],[83,41,10]]);
+  const acess = ['',
+    '<path d="M34 34Q48 -4 80 12Q98 20 99 46L86 34Z" fill="#d7262b"/><rect x="31" y="29" width="58" height="12" rx="6" fill="#fff"/><circle cx="99" cy="48" r="8" fill="#fff"/>',
+    '<path d="M33 38Q34 12 60 13Q86 12 87 38Z" fill="#2a72d4"/><path d="M58 32Q100 28 108 41Q84 43 58 39Z" fill="#1c4f9c"/>',
+    '<path d="M38 31L36 7L49 19L60 3L71 19L84 7L82 31Z" fill="#ffce2e" stroke="#9a6b00" stroke-width="2"/>',
+    '<path d="M42 30L60 1L78 30Z" fill="#7b4fa8"/><path d="M50 17L69 16M45 25L75 25" stroke="#ffce2e" stroke-width="4"/><circle cx="60" cy="4" r="5" fill="#f07c8e"/>',
+    '<path d="M76 30L58 18V42ZM76 30L94 18V42Z" fill="#ef3f6b"/><circle cx="76" cy="30" r="6" fill="#b81f48"/>',
+    '<g fill="#fff"><ellipse cx="45" cy="18" rx="9" ry="21" transform="rotate(-12 45 18)"/><ellipse cx="75" cy="18" rx="9" ry="21" transform="rotate(12 75 18)"/></g><g fill="#f5a3b5"><ellipse cx="45" cy="19" rx="4" ry="14" transform="rotate(-12 45 19)"/><ellipse cx="75" cy="19" rx="4" ry="14" transform="rotate(12 75 19)"/></g>',
+    '<path d="M38 50H57L54 62H42ZM63 50H82L78 62H66Z" fill="#111"/><path d="M34 52H86" stroke="#111" stroke-width="3"/>',
+    '<path d="M60 63Q52 57 42 66Q51 72 60 66Q69 72 78 66Q68 57 60 63Z" fill="#2b1a12"/>'][a.a];
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#f3d795"/>${tras}
+    <path d="M22 108Q26 82 60 82T98 108Q82 120 60 120T22 108Z" fill="${roupa}"/>
+    <rect x="51" y="70" width="18" height="18" rx="8" fill="${pele}"/>
+    ${fem ? '' : '<path d="M48 83L60 100L72 83Z" fill="#fff"/>'}
+    <circle cx="34" cy="55" r="6" fill="${pele}"/><circle cx="86" cy="55" r="6" fill="${pele}"/>
+    ${fem ? '<circle cx="33" cy="63" r="3" fill="#ffce2e"/><circle cx="87" cy="63" r="3" fill="#ffce2e"/>' : ''}
+    <ellipse cx="60" cy="53" rx="26" ry="29" fill="${pele}"/>${frente}
+    <circle cx="50" cy="55" r="3" fill="#241714"/><circle cx="70" cy="55" r="3" fill="#241714"/>
+    ${fem ? '<path d="M46 53l-5-3M74 53l5-3" stroke="#241714" stroke-width="2"/>' : ''}
+    <path d="M50 68Q60 77 70 68" stroke="${fem?'#c02a45':'#7a2e22'}" stroke-width="${fem?4:3}" fill="none" stroke-linecap="round"/>
+    ${a.o ? '<g stroke="#222" stroke-width="2.5" fill="none"><circle cx="49" cy="55" r="9"/><circle cx="71" cy="55" r="9"/><path d="M58 55h4"/></g>' : ''}${acess}</svg>`;
+}
+const cartao = (p, classe='') => `<div class="pessoa ${classe}">${avatar(p.av)}${esc(p.nome)}</div>`;
+function trofeu(classe='', brilho=false) {
+  let raios = '';
+  if (brilho) for (let i = 0; i < 16; i++) raios += `<path d="M100 92v-${i%2?62:88}" transform="rotate(${i*22.5} 100 92)" stroke="#e3bb68" stroke-width="2" opacity=".55"/>`;
+  return `<svg class="trofeu ${classe}" viewBox="0 0 200 200" aria-hidden="true">${raios}
+    <g stroke="#000" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M100 8L124 62L183 71L141 112L151 171H49L59 112L17 71L76 62Z" fill="#e3bb68"/>
+    <path d="M100 37L115 72L154 78L126 106L133 146L100 128L67 146L74 106L46 78L85 72Z" fill="#e3bb68"/>
+    <path d="M51 162H149L158 184H42Z" fill="#e25738"/><path d="M38 184H162V195H38Z" fill="#c22a20"/></g></svg>`;
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (!window.Peer || !window.QRCode) tela('<h2>Sem conexão</h2><p>Verifique a internet e recarregue a página.</p>');
+else sala ? jogador(sala.toUpperCase()) : apresentador();
+
+/* ---------- TV ---------- */
+function apresentador() {
+  document.body.classList.add('tv');
+  const tela = html => {
+    app.innerHTML = html;
+    const n = app.querySelectorAll('.grade .pessoa').length, colunas = Math.max(7, Math.ceil(n/3));
+    app.style.setProperty('--av', Math.floor(Math.min(170, innerHeight*.18, (Math.min(innerWidth,1300)-40)/colunas - 12)) + 'px');
+    encaixar();
+  };
+  const codigo = Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[sorte(23)]).join('');
+  const pessoas = new Map();
+  let texto = CATEGORIAS, categorias = [], fase = 'preparo', rodada = 0, votos = new Map(), premios = [], vencedores = [], autoVoto = true, audio, peer;
+
+  function preparo() {
+    tela(`<h2 class="ouro">Melhores do Ano</h2>
+      <p>Uma categoria por linha, no formato: pergunta | nome do prêmio</p>
+      <textarea id="cats" rows="8">${esc(texto)}</textarea>
+      <p><label><input type="checkbox" id="auto" checked> Permitir votar em si mesmo</label></p>
+      <p><label>Voz: <select id="voz"></select></label>
+      <label>Estilo: <select id="estilo"><option value="1.2">Animado</option><option value="1">Natural</option><option value="0.6">Grave (tom masculino)</option></select></label>
+      <button id="testar" class="leve">Ouvir</button></p>
+      <p><label>Música própria (opcional): <input type="file" id="mp3" accept="audio/*"></label></p>
+      <button id="abrir">Abrir a sala na TV</button>
+      <button id="codigo" class="leve">Sou jogador: digitar o código</button>`);
+    const listar = () => {
+      if (!el('voz') || !window.speechSynthesis) return;
+      const v = speechSynthesis.getVoices().filter(x => /^pt/i.test(x.lang));
+      el('voz').innerHTML = '<option value="">Automática</option>' + v.map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${esc(x.lang)})</option>`).join('');
+    };
+    listar();
+    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = listar;
+    const guardar = () => { vozEscolhida = el('voz').value; tom = +el('estilo').value; };
+    clicar('testar', () => {
+      guardar(); speechSynthesis.cancel();
+      const f = new SpeechSynthesisUtterance('Senhoras e senhores, o prêmio vai para…');
+      f.lang = 'pt-BR'; f.pitch = tom;
+      const v = speechSynthesis.getVoices().find(x => x.name === vozEscolhida);
+      if (v) f.voice = v;
+      speechSynthesis.speak(f);
+    });
+    clicar('codigo', () => {
+      const c = (prompt('Código que aparece na TV:') || '').trim();
+      if (c) location.search = '?sala=' + encodeURIComponent(c.toUpperCase());
+    });
+    clicar('abrir', () => {
+      texto = el('cats').value;
+      categorias = texto.split('\n').map(l => l.split('|').map(s => s.trim())).filter(x => x[0]).map(([q,n]) => ({pergunta:q, premio:n || q}));
+      if (!categorias.length) return alert('Escreva pelo menos uma categoria.');
+      autoVoto = el('auto').checked;
+      guardar();
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      iniciarMusica(el('mp3').files[0]);
+      iniciarRede();
+      fase = 'sala';
+      salaEspera();
+    });
+  }
+
+  function iniciarRede() {
+    peer = new Peer('premiofamilia-' + codigo);
+    peer.on('error', e => alert('Problema de conexão (' + e.type + '). Recarregue a página.'));
+    peer.on('disconnected', () => peer.reconnect());
+    window.onbeforeunload = () => 'O jogo será perdido.';
+    peer.on('connection', conn => { conn.on('close', () => atualizar()); conn.on('data', m => {
+      if (m.tipo === 'entrar') {
+        const nome = String(m.nome).trim().slice(0,20);
+        const repetido = [...pessoas].some(([id,p]) => id !== m.id && p.nome.toLowerCase() === nome.toLowerCase());
+        if (!nome || repetido) return conn.send({tipo:'erro', texto:'Esse nome já está em uso. Escolha outro.'});
+        const antigo = pessoas.get(m.id);
+        pessoas.set(m.id, antigo ? {...antigo, conn} : {nome, av:limpar(m.av), conn});
+        conn.pid = m.id;
+        enviar(m.id);
+        atualizar();
+      }
+      if (m.tipo === 'voto' && fase === 'votando' && m.rodada === rodada && pessoas.has(conn.pid)
+          && !votos.has(conn.pid) && pessoas.has(m.alvo) && (autoVoto || m.alvo !== conn.pid)) {
+        votos.set(conn.pid, m.alvo);
+        enviar(conn.pid);
+        atualizar();
+      }
+    }); });
+  }
+
+  function enviar(id) {
+    const p = pessoas.get(id);
+    if (!p.conn || !p.conn.open) return;
+    const cat = categorias[rodada] || {};
+    p.conn.send({tipo:'estado', fase, rodada, pergunta:cat.pergunta, premio:cat.premio, votou:votos.has(id),
+      opcoes: [...pessoas].filter(([i]) => autoVoto || i !== id).map(([i,q]) => ({id:i, nome:q.nome, av:q.av})),
+      vencedores: fase === 'resultado' ? vencedores.map(i => ({nome:pessoas.get(i).nome, av:pessoas.get(i).av})) : []});
+  }
+  const enviarTodos = () => [...pessoas.keys()].forEach(enviar);
+  const atualizar = () => { if (fase === 'sala') salaEspera(); if (fase === 'votando') votacao(); };
+
+  function salaEspera() {
+    const url = location.origin + location.pathname + '?sala=' + codigo;
+    const aviso = location.protocol.startsWith('http') ? '' : '<p class="aviso">Publique o arquivo na internet para os celulares entrarem.</p>';
+    const acesso = `<div class="acesso">Leia o QR Code<br><div id="qr"></div><br>ou use o código<br><div class="pilula codigo">${codigo}</div></div>`;
+    tela(pessoas.size === 0
+      ? `${aviso}<div class="abertura">${acesso}<div><h1 class="ouro">Melhores<br>do Ano</h1>${trofeu('', true)}<h3 class="ouro">Sua hora de brilhar…</h3></div></div>`
+      : `${aviso}<div class="topo">${acesso}<h1 class="ouro">Concorrentes…</h1></div>
+        <div class="grade">${[...pessoas.values()].map(p => cartao(p)).join('')}</div>
+        <div><button id="comecar" ${pessoas.size < 2 ? 'disabled' : ''}>Começar premiação</button></div>`);
+    const lado = pessoas.size ? Math.round(innerHeight*.14) : Math.round(innerHeight*.28);
+    new QRCode(el('qr'), {text:url, width:lado, height:lado});
+    encaixar();
+    clicar('comecar', abrirRodada);
+  }
+
+  function abrirRodada() {
+    fase = 'votando'; votos = new Map();
+    clearTimeout(espera); espera = null;
+    enviarTodos(); votacao();
+    ultimaFala = falar(['A categoria é…', categorias[rodada].pergunta]);
+  }
+
+  function votacao() {
+    const aptos = [...pessoas].filter(([,p]) => p.conn);
+    const total = Math.max(aptos.filter(([,p]) => p.conn.open).length, votos.size);
+    tela(`<h3>A categoria é…</h3><h1 class="ouro">${esc(categorias[rodada].pergunta)}</h1>${trofeu()}
+      <h3>${votos.size && votos.size >= total ? 'Todos votaram!' : votos.size + ' de ' + total + ' votaram'}</h3>
+      <div class="grade">${aptos.map(([id,p]) => cartao(p, votos.has(id) ? '' : 'espera')).join('')}</div>
+      <div><button id="revelar" ${votos.size ? '' : 'disabled'}>Revelar ganhador</button>
+      <button id="pular" class="leve">Pular categoria</button></div>`);
+    clicar('revelar', revelar);
+    if (votos.size && votos.size >= total) { if (!espera) espera = setTimeout(revelar, 3000); }
+    else { clearTimeout(espera); espera = null; }
+    clicar('pular', proxima);
+  }
+
+  let ultimaFala = Promise.resolve(), espera, revelando = false;
+  async function revelar() {
+    clearTimeout(espera); espera = null;
+    if (fase !== 'votando' || !votos.size || revelando) return;
+    revelando = true;
+    const desta = rodada;
+    await ultimaFala;
+    await pausa(1500);
+    revelando = false;
+    if (fase !== 'votando' || desta !== rodada) return;
+    const premio = categorias[rodada].premio;
+    fase = 'suspense'; enviarTodos();
+    tela(`<h3>Prêmio</h3><h1 class="ouro">${esc(premio)}</h1>${trofeu('', true)}<h3>vai para…</h3>`);
+    audio.resume();
+    await ultimaFala;
+    rufar(3);
+    const anuncio = falar(['Senhoras e senhores!', 'Chegou o grande momento!', 'E o prêmio ' + premio + '… vai para…']);
+    await Promise.all([anuncio, pausa(4000)]);
+    const rufo = 1.5; rufar(rufo); await pausa(rufo * 1000);
+      const conta = {};
+      votos.forEach(a => conta[a] = (conta[a] || 0) + 1);
+      const max = Math.max(...Object.values(conta));
+      vencedores = Object.keys(conta).filter(id => conta[id] === max);
+      vencedores.forEach(id => premios.push({id, premio}));
+      fase = 'resultado'; enviarTodos();
+      tela(`<div class="lado">${trofeu('grande', true)}<div>
+        <h2 class="ouro">${vencedores.length > 1 ? 'Os ganhadores' : 'O ganhador'} da categoria:</h2><h3>${esc(premio)}</h3>
+        <div class="grade">${vencedores.map(id => `<div class="ganhador">${avatar(pessoas.get(id).av)}<span class="pilula">${esc(pessoas.get(id).nome)}</span></div>`).join('')}</div>
+        <button id="seguir">${rodada + 1 < categorias.length ? 'Próxima categoria' : 'Ver os maiores ganhadores'}</button></div></div>`);
+      clicar('seguir', proxima);
+      bater(); soltar();
+      ultimaFala = falar([vencedores.map(id => pessoas.get(id).nome).join(' e ') + '!', 'Parabéns! Uma salva de palmas!']);
+      el('seguir').disabled = true;
+      const botao = el('seguir');
+      ultimaFala.then(() => botao.disabled = false);
+  }
+
+  function proxima() {
+    clearTimeout(espera); espera = null;
+    rodada++;
+    rodada < categorias.length ? abrirRodada() : podio();
+  }
+
+  function podio() {
+    fase = 'podio'; enviarTodos();
+    const ranking = [...pessoas].map(([id,p]) => ({...p, lista: premios.filter(x => x.id === id).map(x => x.premio)}))
+      .sort((a,b) => b.lista.length - a.lista.length);
+    const notas = [...new Set(ranking.map(p => p.lista.length).filter(n => n))].slice(0,3);
+    const topo = ranking.filter(p => notas.includes(p.lista.length));
+    tela(`<h2 class="ouro">Os maiores ganhadores<br>da noite</h2>
+      <div class="podio">${topo.map(p => `<div class="premiado">${cartao(p)}<div class="coluna" aria-label="${p.lista.length} prêmios">${p.lista.length > 5 ? trofeu('mini') + '<b>×' + p.lista.length + '</b>' : p.lista.map(() => trofeu('mini')).join('')}</div></div>`).join('')}</div>
+      <h3>Todos os prêmios</h3>
+      <ul class="premios">${ranking.map(p => `<li><b>${esc(p.nome)}</b>: ${p.lista.length ? p.lista.map(esc).join(', ') : 'presença especial'}</li>`).join('')}</ul>
+      <button id="fim">Encerrar a noite</button>`);
+    clicar('fim', final);
+    soltar();
+    if (notas.length) falar(['Atenção, atenção!', 'Os grandes campeões da noite!', ranking.filter(p => p.lista.length === notas[0]).map(p => p.nome).join(' e ') + '!']);
+  }
+
+  function final() {
+    fase = 'fim'; enviarTodos();
+    tela('<h3>Muito obrigada!</h3><h1 class="cursiva">Feliz Ano Novo!</h1>');
+    fogos();
+    falar(['Muito obrigada!', 'Feliz Ano Novo!']);
+  }
+
+  function nota(freq, inicio, dur, vol) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + inicio;
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur);
+  }
+  const rufar = seg => { for (let t = 0; t < seg; t += .06) nota(90 + Math.random()*40, t, .06, .05 + .25*t/seg); };
+  const bater = () => [523,659,784,1047].forEach((f,i) => nota(f, i*.1, 1, .25));
+  let volume, mudo = false, proprio, vozEscolhida = '', tom = 1.2;
+  function iniciarMusica(arquivo) {
+    volume = audio.createGain(); volume.gain.value = .5; volume.connect(audio.destination);
+    if (arquivo) { proprio = new Audio(URL.createObjectURL(arquivo)); proprio.loop = true; proprio.volume = .3; proprio.play().catch(() => {}); }
+    else {
+      const acordes = [[262,330,392],[220,262,330],[175,220,262],[196,247,294]];
+      let compasso = 0, quando = audio.currentTime + .1;
+      const toque = (f, t, d, v, tipo) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = tipo; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .04); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(volume); o.start(t); o.stop(t + d);
+      };
+      setInterval(() => {
+        if (quando < audio.currentTime) quando = audio.currentTime + .1;
+        while (quando < audio.currentTime + 1) {
+          const c = acordes[compasso++ % 4];
+          toque(c[0]/2, quando, 1.9, .12, 'triangle');
+          c.forEach(f => toque(f, quando, 2.2, .035, 'sine'));
+          [0,1,2,1,0,1,2,1].forEach((n,i) => toque(c[n]*2, quando + i*.27, .35, .045, 'triangle'));
+          quando += 2.16;
+        }
+      }, 250);
+    }
+    const b = document.createElement('button');
+    b.id = 'som'; b.className = 'leve'; b.textContent = 'Música: ligada';
+    b.onclick = () => { mudo = !mudo; b.textContent = mudo ? 'Música: desligada' : 'Música: ligada'; abaixar(false); };
+    document.body.appendChild(b);
+  }
+  function abaixar(sim) {
+    const v = mudo ? 0 : sim ? .25 : 1;
+    volume.gain.setTargetAtTime(.5*v, audio.currentTime, .2);
+    if (proprio) proprio.volume = .3*v;
+  }
+  let atual = 0;
+  const falas = [];
+  const pausa = ms => new Promise(ok => setTimeout(ok, ms));
+  function falar(frases) {
+    if (!window.speechSynthesis) return Promise.resolve();
+    let terminar;
+    const fim = new Promise(ok => terminar = ok);
+    falas.length = 0;
+    speechSynthesis.cancel();
+    const vez = ++atual;
+    const vozes = speechSynthesis.getVoices().filter(v => v.lang.replace('_','-') === 'pt-BR');
+    const voz = speechSynthesis.getVoices().find(v => v.name === vozEscolhida) || vozes.find(v => /natural|online/i.test(v.name)) || vozes.find(v => /google/i.test(v.name)) || vozes[0];
+    abaixar(true);
+    frases.forEach((frase,i) => {
+      const f = new SpeechSynthesisUtterance(frase);
+      f.lang = 'pt-BR'; if (voz) f.voice = voz;
+      f.rate = i === frases.length - 1 ? 1 : 1.1;
+      f.pitch = tom;
+      if (i === frases.length - 1) f.onend = f.onerror = () => { if (vez === atual) abaixar(false); terminar(); };
+      falas.push(f);
+      speechSynthesis.speak(f);
+    });
+    // reserva para navegadores que não avisam o fim da fala
+    let quieto = 0;
+    const vigia = setInterval(() => {
+      quieto = speechSynthesis.speaking || speechSynthesis.pending ? 0 : quieto + 1;
+      if (quieto >= 8 || vez !== atual) { clearInterval(vigia); if (vez === atual) abaixar(false); terminar(); }
+    }, 250);
+    return fim;
+  }
+  preparo();
+}
+
+/* ---------- Celular ---------- */
+function jogador(codigo) {
+  let id = location.hash.slice(1), nome = '', av = sortear(), conn, peer, entrou = false;
+  if (!id) { id = Math.random().toString(36).slice(2,10); history.replaceState(null, '', '#' + id); }
+
+  function inicio() {
+    tela(`${trofeu()}<h1>Melhores<br>do Ano</h1><h3 class="ouro">Sua hora de brilhar</h3><button id="criar">Crie seu avatar</button>`);
+    clicar('criar', () => editor());
+  }
+
+  function editor(erro = '') {
+    const cores = (chave, lista, titulo) => `<h3>${titulo}</h3><div class="opcoes">${lista.map((c,i) =>
+      `<button class="cor" style="background:${c}" data-k="${chave}" data-v="${i}" aria-label="${titulo} ${i+1}"></button>`).join('')}</div>`;
+    const chips = (chave, lista) => `<div class="opcoes">${lista.map((t,i) => `<button class="leve chip" data-k="${chave}" data-v="${i}">${t}</button>`).join('')}</div>`;
+    tela(`<p class="aviso">${esc(erro)}</p><h3>Nome:</h3><input type="text" id="nome" maxlength="20" value="${esc(nome)}">
+      <div id="previa"></div>
+      <h3>Gênero</h3>${chips('g', GENEROS)}<h3>Cabelo</h3>${chips('h', PENTEADOS)}${cores('c', CABELO, 'Cor do cabelo')}
+      ${cores('p', PELE, 'Cor da pele')}${cores('r', ROUPA, 'Cor da roupa')}
+      <h3>Óculos de grau</h3>${chips('o', ['Sem','Com'])}<h3>Acessórios</h3>${chips('a', ACESSORIOS)}
+      <button id="entrar" class="fixo">Iniciar</button>`);
+    const pintar = () => {
+      el('previa').innerHTML = avatar(av);
+      app.querySelector('[data-k="h"][data-v="0"]').textContent = av.g === 0 ? 'Chanel' : 'Liso curto';
+      app.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', av[b.dataset.k] === +b.dataset.v));
+    };
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { av[b.dataset.k] = +b.dataset.v; pintar(); });
+    pintar();
+    clicar('entrar', () => {
+      nome = el('nome').value.trim();
+      if (!nome) return editor('Escreva seu nome.');
+      tela('<h2>Conectando…</h2><p>Se demorar, confira o código na TV.</p>');
+      conectar();
+    });
+  }
+
+  function conectar() {
+    if (peer) peer.destroy();
+    const meu = peer = new Peer();
+    meu.on('open', () => {
+      conn = meu.connect('premiofamilia-' + codigo);
+      conn.on('open', () => conn.send({tipo:'entrar', id, nome, av}));
+      conn.on('data', m => {
+        if (m.tipo === 'erro') { entrou = false; return editor(m.texto); }
+        entrou = true; mostrar(m);
+      });
+      conn.on('close', () => caiu(meu));
+    });
+    meu.on('error', () => caiu(meu));
+  }
+  function caiu(origem) {
+    if (origem !== peer) return;
+    tela('<h2>Sem contato com a TV</h2><button id="voltar">Reconectar</button>');
+    clicar('voltar', conectar);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && entrou && (!conn || !conn.open)) conectar();
+  });
+
+  function mostrar(m) {
+    if (m.fase === 'votando' && !m.votou) {
+      let alvo;
+      tela(`${trofeu()}<h2>${esc(m.pergunta)}</h2><h3 class="ouro">Escolha um dos participantes</h3>
+        <div class="grade">${m.opcoes.map(p => `<button class="pessoa" aria-pressed="false" data-id="${esc(p.id)}">${avatar(p.av)}${esc(p.nome)}</button>`).join('')}</div>
+        <button id="votar" class="fixo" disabled>Votar</button>`);
+      app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+        alvo = b.dataset.id;
+        app.querySelectorAll('[data-id]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        el('votar').disabled = false;
+      });
+      clicar('votar', () => { el('votar').disabled = true; conn.send({tipo:'voto', alvo, rodada:m.rodada}); });
+    } else if (m.fase === 'suspense') {
+      tela(`${trofeu()}<h3>Prêmio</h3><h1 class="ouro">${esc(m.premio)}</h1><h3>vai para…</h3>`);
+    } else if (m.fase === 'resultado') {
+      tela(`${trofeu()}<h3>Prêmio</h3><h2 class="ouro">${esc(m.premio)}</h2><h3>vai para…</h3>
+        <div class="grade">${m.vencedores.map(p => cartao(p)).join('')}</div><div>${trofeu('mini').repeat(5)}</div>`);
+    } else if (m.fase === 'fim') {
+      tela(`${trofeu('', true)}<h1>Obrigada</h1><h3 class="ouro">Por esse ano é só</h3><h2 class="cursiva">Feliz Ano Novo</h2>`);
+      fogos();
+    } else {
+      const t = {sala:'Você entrou! Aguarde o começo.', votando:'Voto registrado! 🤫', podio:'Veja os ganhadores na TV'}[m.fase];
+      tela(`${trofeu()}<h2>${t || 'Aguarde'}</h2>`);
+    }
+  }
+  inicio();
+}
+
+function encaixar() {
+  if (!document.body.classList.contains('tv')) return;
+  const testar = k => {
+    app.style.width = innerWidth / k + 'px';
+    const linhas = new Set([...app.querySelectorAll('.grade .pessoa')].map(e => e.offsetTop));
+    return app.offsetHeight * k <= innerHeight && app.scrollWidth <= app.clientWidth + 1 && linhas.size <= 3;
+  };
+  let min = .3, max = 2.2;
+  for (let i = 0; i < 12; i++) { const meio = (min + max) / 2; testar(meio) ? min = meio : max = meio; }
+  testar(min);
+  app.style.transform = `scale(${min})`;
+}
+addEventListener('resize', encaixar);
+document.fonts && document.fonts.ready.then(encaixar);
+
+/* ---------- Fundo: brilhos, confetes e fogos ---------- */
+const ceu = el('ceu'), x = ceu.getContext('2d');
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pontos = [], estrelas = [], confetes = [], festa = false, ciclo = 0;
+function montar() {
+  ceu.width = innerWidth; ceu.height = innerHeight;
+  pontos = Array.from({length:260}, (_,i) => { const d = Math.random()**3 * .3;
+    return {x:Math.random()*ceu.width, y:(i%2 ? d : 1-d)*ceu.height, r:.8+Math.random()*2.2, f:Math.random()*6}; });
+  estrelas = Array.from({length:18}, () => ({x:Math.random()*ceu.width, y:Math.random()*ceu.height*.7, r:8+Math.random()*16, a:Math.random()}));
+}
+function desenhar() {
+  const t = performance.now()/700;
+  x.clearRect(0,0,ceu.width,ceu.height);
+  x.fillStyle = '#e3bb68';
+  estrelas.forEach(e => {
+    x.save(); x.translate(e.x,e.y); x.rotate(e.a); x.globalAlpha = .28; x.beginPath();
+    for (let i = 0; i < 8; i++) { const r = i%2 ? e.r*.18 : e.r; x.lineTo(Math.cos(i*Math.PI/4)*r, Math.sin(i*Math.PI/4)*r); }
+    x.fill(); x.restore();
+  });
+  pontos.forEach(p => { x.globalAlpha = calmo ? .7 : .5 + .4*Math.sin(t+p.f); x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
+  x.globalAlpha = 1;
+  if (festa) [[.18,.65,0],[.5,.78,.33],[.82,.6,.66]].forEach(([px,py,d]) => {
+    const k = calmo ? .8 : (t/4 + d) % 1, raio = k*Math.min(ceu.width,ceu.height)*.28;
+    x.strokeStyle = '#e3bb68'; x.lineWidth = 3; x.globalAlpha = calmo ? .5 : 1-k;
+    for (let i = 0; i < 20; i++) { const a = i*Math.PI/10; x.beginPath();
+      x.moveTo(px*ceu.width+Math.cos(a)*raio*.55, py*ceu.height+Math.sin(a)*raio*.55);
+      x.lineTo(px*ceu.width+Math.cos(a)*raio, py*ceu.height+Math.sin(a)*raio); x.stroke(); }
+  });
+  x.globalAlpha = 1;
+  confetes = confetes.filter(c => c.y < ceu.height);
+  confetes.forEach(c => { c.y += c.v; c.x += Math.sin(c.y/30); x.fillStyle = c.cor; x.fillRect(c.x,c.y,8,12); });
+  if (!calmo) ciclo = requestAnimationFrame(desenhar);
+}
+function soltar() {
+  if (calmo) return;
+  confetes = Array.from({length:180}, () => ({x:Math.random()*ceu.width, y:-Math.random()*ceu.height, v:3+Math.random()*4, cor:['#e3bb68','#eedb9d','#fff','#e25738'][sorte(4)]}));
+}
+function fogos() { festa = true; if (calmo) desenhar(); }
+addEventListener('resize', () => { montar(); if (calmo) desenhar(); });
+montar(); desenhar();
+</script>
+</body>
+</html>
